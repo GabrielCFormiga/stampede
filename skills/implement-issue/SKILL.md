@@ -5,6 +5,8 @@ description: 'Implement a scoped issue or feature with tests, from the first fai
 
 # Implement an issue
 
+In Orca, use the bundled `orca-cli` guide. Compare `orca worktree current --json` and `orca reference find "$issue_url" --json` with the requested project and Git branch. Reuse the assigned checkout. If a new workspace is needed, use Orca's worktree creation with the full issue URL as `--reference`. Check the base and setup result before editing. A fresh checkout may lack local skills and ignored configuration. Never copy secrets from a sibling tree.
+
 Read the target project's rules, status, base and linked decisions. Locate the nearest shipped example, including its tests. Reconcile stale acceptance criteria with current behavior. Preserve unrelated edits and work in the requested checkout.
 
 1. Pick the thinnest useful path. State the input, public output and a check that would fail if the change were absent.

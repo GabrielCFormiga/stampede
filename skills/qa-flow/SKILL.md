@@ -5,6 +5,8 @@ description: 'Exercise a user journey in a browser on desktop and mobile, captur
 
 # Test a real journey
 
+In Orca, follow the bundled `orca-cli` browser guide. For local QA, check `orca ports --json` in the target workspace and match the server to its checkout. Use its browser tab unless a different browser was requested. Confirm the URL after opening it. If another worktree owns the expected port, locate the right server before collecting evidence.
+
 Choose the role, starting data, target build and destination. Verify the deployed revision when possible. A green pipeline for an older commit does not prove which build is live.
 
 1. Follow the visible entry point with realistic test data. Check the final persisted state after reload and after navigating away and back.

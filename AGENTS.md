@@ -2,6 +2,10 @@
 
 This is a portable collection of workflows. Keep one canonical folder per skill under `skills/`. Treat copies in tool discovery directories as generated files. Read the relevant skill directly when discovery is unavailable.
 
+## Orca workspaces
+
+In Orca, use the IDE's bundled `orca-cli` skill for workspace operations. Confirm the workspace, host, checkout and Git revision before acting. Prefer the session already assigned to the task. Keep machine specific identifiers out of the repository. Outside Orca, keep workflows usable with ordinary Git and the project's own tools.
+
 ## Writing and authorship
 
 - Talk to the user in Brazilian Portuguese. Write repository content in English. Preserve exact user prompts and UI strings in their original language when needed.

@@ -9,6 +9,17 @@ But the biggest headache is the skills... Every single day, Instagram and X try 
 That's why I built this repository. It's a collection of the skills I actually use every day, structured so that any machine, project, or agent can consistently produce clean, working code.
 No more slop.
 
+## My daily setup
+
+<p>
+  <a href="https://orca.dev/"><img src="assets/orca.png" width="48" height="48" alt="Orca IDE"></a>
+  <a href="https://obsidian.md/"><img src="assets/obsidian.png" width="48" height="48" alt="Obsidian"></a>
+</p>
+
+I start my sessions in [Orca](https://orca.dev/), give each active PR its own worktree and test the change in that workspace. I keep decisions and open tasks in [Obsidian](https://obsidian.md/). When a PR lands but still needs a mobile check, that check stays on my list.
+
+For example, I use [review-worktree](skills/review-worktree/SKILL.md) to isolate a PR, [review-pr](skills/review-pr/SKILL.md) to check the exact commit and [update-obsidian](skills/update-obsidian/SKILL.md) to record what remains. Both apps are optional for the rest of the library.
+
 ## Start here
 
 Pick a skill by the decision you need to make. For example, if a ticket is six weeks old, start with [evaluate-issue](skills/evaluate-issue/SKILL.md). If the fix already landed, you just saved yourself a branch.
@@ -67,6 +78,12 @@ Omit the names to install the full set. The installer links individual folders i
 Links follow edits in this checkout. Keep them local since they point to this machine. Use `--copy` for a standalone snapshot or when links are unavailable. On Windows use `py -3` in place of `python3`. The installer stops before writing if a selected skill differs at the destination. Review any local edits before replacing a copy. To uninstall, remove only the individual links or copies you installed.
 
 The installer leaves project instructions, Git hooks and global settings alone. In other projects, carry over the writing and authorship rules from [AGENTS.md](AGENTS.md) if you want the same conventions.
+
+### Using Orca worktrees
+
+Install into the checkout where you start the session. Local links in one worktree do not travel with Git. For repeated use, run the installer from a stable gstack checkout as part of your project's [Orca worktree setup](https://orca.dev/docs/model/worktrees). Check for existing project skills before adding names.
+
+For Orca operations, use the IDE's bundled `orca-cli` skill. The examples assume the macOS command `orca`. Follow the installed guide for your platform and host. The separate [Orca Security catalog](https://github.com/orcasecurity/orca-skills) covers cloud security. Its scanner and MCP server are independent of the IDE.
 
 ## Maintain this library
 

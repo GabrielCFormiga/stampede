@@ -5,6 +5,8 @@ description: 'Check whether an issue is still worth doing against the current ba
 
 # Evaluate an issue
 
+In Orca, follow the bundled `orca-cli` guide. Use `orca reference find "$issue_url" --json` with the full issue URL to spot work in progress. Check for truncated results and verify any matching PR on the host. An empty result only means no link was found. Leave workspaces and references untouched.
+
 Read the issue, later decisions, linked changes and the target branch. Record the revision. A fix on a feature branch is still pending on the base. If the base is stale, qualify the verdict.
 
 Rewrite each requirement as an observable outcome for a specific actor. Look for the entry point, the code that enforces it and a test or actual run. Search renamed concepts and closed PRs before treating a missing symbol as missing behavior.

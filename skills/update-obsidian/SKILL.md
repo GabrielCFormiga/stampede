@@ -5,6 +5,8 @@ description: 'Reconcile project notes and team tasks in an Obsidian vault agains
 
 # Reconcile project notes
 
+For an Orca session, reconcile the linked PR or issue with the actual revision before recording progress. Keep the durable URL, decision and next check in Obsidian. Omit terminal handles, local worktree paths and raw transcripts. A sleeping or closed session says nothing about delivery.
+
 Find the requested vault and project index. Identify manually maintained notes, generated mirrors and read only context. Check timestamps and generator ownership. Prefer the durable source when a scheduled sync would overwrite edits.
 
 Match items by issue link, PR number or stable task ID before comparing titles. Recheck current state. Separate merged, deployed and verified. A merged fix with a pending mobile check still has an open task.

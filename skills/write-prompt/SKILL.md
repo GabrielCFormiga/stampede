@@ -5,6 +5,8 @@ description: 'Turn a dictated request or previous session report into a verified
 
 # Write a handoff prompt
 
+For an Orca handoff, include the repository, issue or PR URL, expected base and starting revision. Say whether the recipient owns delivery or should return findings to a coordinator. Describe uncommitted context that another worktree cannot see. Keep local workspace addresses and session handles out of the reusable prompt.
+
 Read only. Resolve transcription errors by matching issue titles, paths, symbols and project terms. Check the latest revision and separate decisions from claims made by the previous session. Leave ambiguous names explicit if choosing one would redirect work.
 
 Return one pasteable prompt in English unless requested otherwise. Keep exact UI labels and quotes in their source language. Use paths relative to the repository and omit credentials, machine names and private notes.

@@ -5,6 +5,8 @@ description: 'Review a PR or local diff for actionable regressions and missing r
 
 # Review a change
 
+For an Orca review, follow the bundled `orca-cli` guide. Compare the current workspace's references and local HEAD with the requested PR. If they differ, inspect the pinned diff directly or use a dedicated review checkout. Never switch the author's active branch to perform a review.
+
 Pin the base and head. Compare from the merge base. For local edits include staged, unstaged and relevant new files. Read the issue, spec, previous discussions and check results for this head.
 
 First trace one user action through the changed code. Then try to break the proposed behavior with a concrete input. Consider different roles, interrupted writes, stale clients, repeated requests and old data only where relevant. Check callers and tests outside the diff for guards that disprove a finding.

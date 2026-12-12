@@ -5,6 +5,8 @@ description: 'Reproduce and fix a reported defect, flaky check or production onl
 
 # Isolate a bug
 
+When a bug appears in only one Orca worktree, compare the checkout revision, setup outcome, ignored configuration names and server ownership before editing code. Use the bundled `orca-cli` guide to identify the workspace and its ports. Keep secret values out of logs.
+
 Write the shortest failing sequence with input, expected result, observed result and environment. Preserve the first failure. For CI, distinguish echoed commands from actual error output and identify the earliest failed step on the affected revision.
 
 Reproduce before editing. Match the user's build mode, data and navigation history. For a Next.js route that fails only on return, build and serve locally in production mode and follow A, B, back, forward. Opening B directly tests a different path.
