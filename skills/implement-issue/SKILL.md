@@ -1,0 +1,16 @@
+---
+name: implement-issue
+description: 'Implement a scoped issue or feature with tests, from the first failing behavior to a reviewable diff. Use for ''pega a issue'' or ''faz a #42''.'
+---
+
+# Implement an issue
+
+Read the target project's rules, status, base and linked decisions. Locate the nearest shipped example, including its tests. Reconcile stale acceptance criteria with current behavior. Preserve unrelated edits and work in the requested checkout.
+
+1. Pick the thinnest useful path. State the input, public output and a check that would fail if the change were absent.
+2. Exercise that path through a public interface. Run the test first and confirm why it fails. If automation is impractical, capture a repeatable manual baseline.
+3. Make the smallest change that passes. Run it again. Repeat for each missing behavior, including the failure case with the highest cost. Mock external boundaries sparingly.
+4. Simplify while green. Keep details behind the existing interface and remove only dead code introduced here. Update the spec or decision record when the project expects one.
+5. Review the complete diff against the requirements. Run focused checks during edits and the project's full required checks on the finished tree. Report what actually ran.
+
+If asked for a PR, check the staged patch and commit identity, run required reviews on the exact revision, then verify the remote head after push. Link the issue and pair each claim with evidence. Omit model signatures and attribution trailers. Leave merging and deployment separate.
