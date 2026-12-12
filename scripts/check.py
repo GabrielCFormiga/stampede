@@ -4,6 +4,7 @@ import argparse
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +24,8 @@ HEADER = re.compile(
     r"---\nname: ([a-z0-9]+(?:-[a-z0-9]+)*)\n"
     r"description: '((?:[^'\n]|'')+)'\n---\n\s*# \S"
 )
+ROUTER = "skills/stampede/SKILL.md"
+ROUTE = re.compile(r"^\|[^|]+\|\s*`([a-z0-9-]+)`\s*\|\s*$", re.M)
 
 
 def violations(label, content):
@@ -53,20 +56,27 @@ def files(staged):
 
 def validate(entries):
     readme = entries.get("README.md", "")
-    count = 0
+    skills = set()
     for name, content in entries.items():
         yield from violations(name, content)
         if not name.startswith("skills/") or not name.endswith("/SKILL.md"):
             continue
-        count += 1
+        skills.add(name.split("/")[1])
         match = HEADER.match(content)
         if (not match or name != f"skills/{match[1]}/SKILL.md"
                 or len(match[1]) > 64 or not 1 <= len(match[2].strip()) <= 1024):
             yield f"{name} invalid skill header or path"
         if f"]({name})" not in readme:
             yield f"{name} missing from README"
-    if not count:
+    if not skills:
         yield "No skills found"
+    if ROUTER in entries:
+        routes = Counter(ROUTE.findall(entries[ROUTER]))
+        for skill in sorted((skills - {"stampede"}) | set(routes)):
+            if skill == "stampede" or skill not in skills:
+                yield f"{ROUTER} invalid route to {skill}"
+            elif routes[skill] != 1:
+                yield f"{ROUTER} expected one route to {skill}"
     for link in re.findall(r"\]\((skills/[^)]+)\)", readme):
         if link not in entries:
             yield f"README links to missing {link}"

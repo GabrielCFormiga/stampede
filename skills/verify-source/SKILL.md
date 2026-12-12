@@ -1,6 +1,6 @@
 ---
 name: verify-source
-description: 'Validate a graph node, extracted claim or translation against primary evidence. Use for ''confere com o original'', document ingestion and fact review.'
+description: 'Validate a graph node, extracted claim or translation against primary evidence. Use for document ingestion, fact checking or requests like ''Check this against the original''.'
 ---
 
 # Verify a claim at its source

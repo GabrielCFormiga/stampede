@@ -1,6 +1,6 @@
 ---
 name: orchestrate-issue
-description: 'Plan or coordinate an epic across dependent PRs, worktrees and authorized workers. Use for ''orquestra o épico'' or recovering an interrupted delivery.'
+description: 'Plan or coordinate an epic across dependent PRs, worktrees and authorized workers. Use for requests like ''Coordinate this epic'' or to resume an interrupted delivery.'
 ---
 
 # Coordinate an epic

@@ -1,6 +1,6 @@
 ---
 name: measure-performance
-description: 'Measure a slow route, bundle, job or service against a repeatable baseline. Use for ''mede o peso da rota'', latency regressions or a performance target.'
+description: 'Measure a slow route, bundle, job or service against a repeatable baseline. Use for latency regressions, performance targets or questions like ''How much data does this route load?'''
 ---
 
 # Measure a performance change

@@ -1,6 +1,6 @@
 ---
 name: evaluate-issue
-description: 'Check whether an issue is still worth doing against the current base. Use for backlog triage or questions like ''essa issue ainda faz sentido?''. Read only.'
+description: 'Check whether an issue is still worth doing against the current base. Use for backlog triage or questions like ''Do we still need this issue?'' Read only.'
 ---
 
 # Evaluate an issue

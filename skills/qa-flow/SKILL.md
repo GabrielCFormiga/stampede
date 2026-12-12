@@ -1,6 +1,6 @@
 ---
 name: qa-flow
-description: 'Exercise a user journey in a browser on desktop and mobile, capture evidence and distinguish staging from local coverage. Use for ''testa o percurso'' or visual QA.'
+description: 'Exercise a user journey in a browser on desktop and mobile, capture evidence and distinguish staging from local coverage. Use for visual QA or requests like ''Test the student flow''.'
 ---
 
 # Test a real journey

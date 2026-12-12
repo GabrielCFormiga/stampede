@@ -1,6 +1,6 @@
 ---
 name: review-worktree
-description: 'Prepare an isolated checkout of a specific PR revision for review, including multiple parallel reviews. Use for ''abre uma worktree para revisar''.'
+description: 'Prepare an isolated checkout of a specific PR revision for review, including multiple parallel reviews. Use for requests like ''Set up a separate worktree to review this PR''.'
 ---
 
 # Prepare a review checkout

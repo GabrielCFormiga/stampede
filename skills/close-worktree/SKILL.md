@@ -1,6 +1,6 @@
 ---
 name: close-worktree
-description: 'Check whether a worktree can be retired safely after a PR or review. Use for ''posso apagar?'', cleanup or a worktree handoff.'
+description: 'Check whether a worktree can be retired safely after a PR or review. Use for cleanup, worktree handoffs or questions like ''Can I delete this worktree?'''
 ---
 
 # Retire a worktree safely

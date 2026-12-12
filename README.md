@@ -9,6 +9,28 @@ But the biggest headache is the skills... Every single day, Instagram and X try 
 That's why I built this repository. It's a collection of the skills I actually use every day, structured so that any machine, project, or agent can consistently produce clean, working code.
 No more slop.
 
+## Start here
+
+Use [`/stampede`](skills/stampede/SKILL.md) and describe what you want to know or change.
+
+```text
+/stampede Did the latest PR fix issue #42? Check main and show me the evidence.
+```
+
+The agent picks a skill, tells you why and follows its instructions. Here it uses [evaluate-issue](skills/evaluate-issue/SKILL.md) to check what landed on main. Ask it to review the same PR for regressions and it picks [review-pr](skills/review-pr/SKILL.md) instead.
+
+[See how routing works](docs/guide/routing.md) or [follow a study timer bug](docs/guide/README.md) from issue to review.
+
+## Install
+
+From this checkout, run the installer with Python 3.9 or later. Replace `../my-project` with an existing project directory.
+
+```sh
+python3 scripts/install.py ../my-project
+```
+
+Start a new session in that project. Use `/stampede` in Claude Code or Antigravity CLI, `$stampede` in Codex, or ask Gemini CLI to use the stampede skill. See [setup](docs/guide/01-setup.md) for a preview, selected skills, Windows and worktrees.
+
 ## My daily setup
 
 <p>
@@ -20,85 +42,63 @@ No more slop.
   <a href="https://obsidian.md/"><img src="assets/obsidian.png" width="48" height="48" alt="Obsidian"></a>
 </p>
 
-I start my sessions in [Orca](https://orca.dev/) and switch between [Claude Code](https://claude.com/product/claude-code), [OpenAI Codex](https://openai.com/codex/) and [Gemini via `agy`](https://antigravity.google/docs/cli-overview). I track issues and PRs on [GitHub](https://github.com/) and keep decisions and open tasks in [Obsidian](https://obsidian.md/).
+I start in Orca and switch between Claude Code, Codex and Gemini via `agy`. Each active GitHub PR gets its own worktree. If a fix lands but still needs a mobile check, I keep that task open in Obsidian. [Here's how I review a PR](docs/guide/05-review.md).
 
-Each active PR gets its own worktree. I use [review-worktree](skills/review-worktree/SKILL.md) to set it up and [review-pr](skills/review-pr/SKILL.md) to check the exact commit. If the PR lands but still needs a mobile check, [update-obsidian](skills/update-obsidian/SKILL.md) keeps that task on my list.
+## Skills
 
-## Start here
+Use any prompt below with `/stampede` or call the linked skill directly.
 
-Pick a skill by the decision you need to make. For example, if a ticket is six weeks old, start with [evaluate-issue](skills/evaluate-issue/SKILL.md). If the fix already landed, you just saved yourself a branch.
-
-Each folder works on its own. Open its `SKILL.md` in any agent or install selected skills in a project. The examples below are how I ask for them in Portuguese.
-
-### Plan and build
+<details>
+<summary>Plan and build</summary>
 
 | Skill | Try asking |
 | --- | --- |
-| [shape-feature](skills/shape-feature/SKILL.md) | Quero retomar uma sessão de estudo em outro aparelho. Qual é a menor entrega útil? |
-| [evaluate-issue](skills/evaluate-issue/SKILL.md) | A issue 42 ainda faz sentido depois do último PR? |
-| [write-prompt](skills/write-prompt/SKILL.md) | Transforma esse relato num prompt em inglês para a próxima sessão. |
-| [implement-issue](skills/implement-issue/SKILL.md) | Implementa a 42 e prova que a sessão sobrevive ao recarregamento. |
-| [orchestrate-issue](skills/orchestrate-issue/SKILL.md) | Divide o épico em PRs e identifica quais podem andar juntos. |
+| [shape-feature](skills/shape-feature/SKILL.md) | I want to resume a study session on another device. What's the smallest useful change? |
+| [evaluate-issue](skills/evaluate-issue/SKILL.md) | Do we still need issue #42 after the latest PR? |
+| [write-prompt](skills/write-prompt/SKILL.md) | Turn these notes into a prompt I can use in the next session. |
+| [implement-issue](skills/implement-issue/SKILL.md) | Implement issue #42 and show that the timer keeps its deadline after a reload. |
+| [orchestrate-issue](skills/orchestrate-issue/SKILL.md) | Split this epic into PRs. Which ones can we work on in parallel? |
 
-### Review and ship
+</details>
 
-| Skill | Try asking |
-| --- | --- |
-| [review-worktree](skills/review-worktree/SKILL.md) | Prepara o PR 87 em outra worktree sem mexer na minha branch. |
-| [review-pr](skills/review-pr/SKILL.md) | Revisa o PR 87 e me mostra os comentários antes de publicar. |
-| [resolve-pr](skills/resolve-pr/SKILL.md) | Confere os pedidos da revisão e corrige o que ainda procede. |
-| [close-worktree](skills/close-worktree/SKILL.md) | O PR entrou por squash. Posso apagar a worktree? |
-| [update-obsidian](skills/update-obsidian/SKILL.md) | Atualiza as pendências da equipe e separa o que ainda precisa de QA. |
-
-### Investigate and verify
+<details>
+<summary>Review and ship</summary>
 
 | Skill | Try asking |
 | --- | --- |
-| [debug-bug](skills/debug-bug/SKILL.md) | A navegação só quebra na volta e só no build de produção. Descobre por quê. |
-| [qa-flow](skills/qa-flow/SKILL.md) | Testa o percurso do aluno no staging em desktop e a 390 px. |
-| [check-migration](skills/check-migration/SKILL.md) | Duas migrations ficaram com a mesma versão. O que já rodou? |
-| [measure-performance](skills/measure-performance/SKILL.md) | Quanto essa rota carrega no primeiro acesso e na navegação interna? |
+| [review-worktree](skills/review-worktree/SKILL.md) | Set up a separate worktree for PR #87 without switching my branch. |
+| [review-pr](skills/review-pr/SKILL.md) | Review PR #87 and show me the comments before posting them. |
+| [resolve-pr](skills/resolve-pr/SKILL.md) | Check the review comments and fix the issues that still apply. |
+| [close-worktree](skills/close-worktree/SKILL.md) | We squash-merged the PR. Is it safe to remove the worktree? |
+| [update-obsidian](skills/update-obsidian/SKILL.md) | Update the team's task list in Obsidian and flag anything that still needs QA. |
 
-### Research, data and contests
+</details>
+
+<details>
+<summary>Investigate and verify</summary>
 
 | Skill | Try asking |
 | --- | --- |
-| [verify-source](skills/verify-source/SKILL.md) | Confere se o nó preserva as exceções da tabela original. |
-| [run-experiment](skills/run-experiment/SKILL.md) | Compara os dois modelos com a mesma divisão e explica os resultados inválidos. |
-| [merge-labels](skills/merge-labels/SKILL.md) | Junta as rotulagens e separa os clipes que duas pessoas editaram. |
-| [stress-solution](skills/stress-solution/SKILL.md) | Acha o menor contraexemplo comparando a solução com força bruta. |
+| [debug-bug](skills/debug-bug/SKILL.md) | Navigation breaks only when I go back in a production build. Find out why. |
+| [qa-flow](skills/qa-flow/SKILL.md) | Test the student flow on staging at desktop width and again at 390 px. |
+| [check-migration](skills/check-migration/SKILL.md) | Two migrations have the same version. Which one ran on staging? |
+| [measure-performance](skills/measure-performance/SKILL.md) | How much data does this route load on a direct visit versus in-app navigation? |
 
-## Install in a project
+</details>
 
-Run these commands from this checkout with Python 3.9 or later. Replace `../my-project` with an existing project directory. Use `.` for this checkout.
+<details>
+<summary>Research, data and contests</summary>
 
-```sh
-python3 scripts/install.py ../my-project review-pr qa-flow --dry-run
-python3 scripts/install.py ../my-project review-pr qa-flow
-```
+| Skill | Try asking |
+| --- | --- |
+| [verify-source](skills/verify-source/SKILL.md) | Check whether this node preserves the exceptions in the original table. |
+| [run-experiment](skills/run-experiment/SKILL.md) | Compare both models on the same data split and explain any invalid outputs. |
+| [merge-labels](skills/merge-labels/SKILL.md) | Merge the annotations and flag clips that two people edited. |
+| [stress-solution](skills/stress-solution/SKILL.md) | Compare my solution with brute force and find the smallest counterexample. |
 
-Omit the names to install the full set. The installer links individual folders into [Codex](https://developers.openai.com/codex/skills/) and [Gemini CLI](https://geminicli.com/docs/cli/skills/) discovery under `.agents/skills` and [Claude Code](https://code.claude.com/docs/en/skills) discovery under `.claude/skills`. Restart the session and try `$review-pr` in Codex or `/review-pr` in Claude Code.
+</details>
 
-Links follow edits in this checkout. Keep them local since they point to this machine. Use `--copy` for a standalone snapshot or when links are unavailable. On Windows use `py -3` in place of `python3`. The installer stops before writing if a selected skill differs at the destination. Review any local edits before replacing a copy. To uninstall, remove only the individual links or copies you installed.
-
-The installer leaves project instructions, Git hooks and global settings alone. In other projects, carry over the writing and authorship rules from [AGENTS.md](AGENTS.md) if you want the same conventions.
-
-### Using Orca worktrees
-
-Install into the checkout where you start the session. Local links in one worktree do not travel with Git. For repeated use, run the installer from a stable stampede checkout as part of your project's [Orca worktree setup](https://orca.dev/docs/model/worktrees). Check for existing project skills before adding names.
-
-For Orca operations, use the IDE's bundled `orca-cli` skill. The examples assume the macOS command `orca`. Follow the installed guide for your platform and host. The separate [Orca Security catalog](https://github.com/orcasecurity/orca-skills) covers cloud security. Its scanner and MCP server are independent of the IDE.
-
-## Maintain this library
-
-Edit the canonical files in `skills/`. Keep a skill when it changes a decision you can test. Run the checks from the repository root.
-
-```sh
-python3 scripts/check.py
-python3 -m unittest discover -s tests
-```
-
-For a fresh clone, check `git config --get core.hooksPath` and your existing hooks first. If you have no custom hooks, enable the local commit check with `git config --local core.hooksPath .githooks`. It checks the proposed message and staged snapshot for attribution tags and forbidden punctuation. It also checks skill headers and catalog links. This setting belongs to the clone.
+Adding a skill? See [how to test and maintain the library](docs/guide/07-maintenance.md).
 
 ## Where the ideas came from
 

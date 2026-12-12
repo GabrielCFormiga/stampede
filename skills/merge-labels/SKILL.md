@@ -1,6 +1,6 @@
 ---
 name: merge-labels
-description: 'Reconcile annotation packages, media clips, transcripts and label tables without losing concurrent edits. Use for dataset import or ''junta as rotulagens''.'
+description: 'Reconcile annotation packages, media clips, transcripts and label tables without losing concurrent edits. Use for dataset imports or requests like ''Merge these annotations''.'
 ---
 
 # Reconcile annotations

@@ -1,6 +1,6 @@
 ---
 name: stress-solution
-description: 'Check a competitive programming solution, generator or contest package against a small brute force oracle. Use for ''acha um contraexemplo'' or maratona QA.'
+description: 'Check a competitive programming solution, generator or contest package against a small brute force oracle. Use for contest QA or requests like ''Find a counterexample''.'
 ---
 
 # Find a counterexample

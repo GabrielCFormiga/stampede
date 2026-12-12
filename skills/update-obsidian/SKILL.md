@@ -1,6 +1,6 @@
 ---
 name: update-obsidian
-description: 'Reconcile project notes and team tasks in an Obsidian vault against issues, PRs and recent decisions. Use for ''atualiza as pendências'' or a session handoff.'
+description: 'Reconcile project notes and team tasks in an Obsidian vault against issues, PRs and recent decisions. Use for session handoffs or requests like ''Update the open tasks in Obsidian''.'
 ---
 
 # Reconcile project notes

@@ -1,0 +1,49 @@
+# Review a PR
+
+PR #87 claims to fix the timer reset. You want to check that a refresh keeps the original deadline and that an expired timer stays expired. Replace #87 with the full PR link.
+
+## Review the right commit
+
+If you need a separate checkout, start with [review-worktree](../../skills/review-worktree/SKILL.md).
+
+```text
+Prepare an isolated checkout for PR #87. Leave my current branch
+alone. Show the base, PR head and checkout revision. Stop there.
+```
+
+The checkout revision should match the full PR head SHA. If you only need to read the diff, you can go straight to [review-pr](../../skills/review-pr/SKILL.md).
+
+```text
+Review PR #87 against issue #42. Try a refresh ten minutes into
+a session and another just after expiry. Draft comments here.
+Include the changed line and a way to reproduce each defect.
+```
+
+A useful finding tells the author how to see the failure. For example, if the app treats zero remaining seconds as a missing value, a reload exactly at 09:25 could restart the timer. Check whether a caller already handles expiry before raising that concern. Recheck the PR head before publishing any authorized comments.
+
+## Respond as the author
+
+Use [resolve-pr](../../skills/resolve-pr/SKILL.md) in the author's checkout when feedback arrives.
+
+```text
+Check the expiry comment against the latest head of PR #87.
+If it still fails, fix it locally and run the regression check.
+Draft a reply for each thread. Leave the threads open.
+```
+
+If a later commit already covers the case, cite the test and verified revision. If the fix exists only locally, say so in the draft.
+
+## Keep track of what remains
+
+A squash merge can leave two separate questions.
+
+- **Can I retire this checkout?** Ask [close-worktree](../../skills/close-worktree/SKILL.md) to assess it. Compare the delivered patch with the recorded squash commit on the updated base. Check for local files, unsent drafts and active sessions. Ask for a verdict before removing anything.
+- **Has anyone checked the deployed fix on a phone?** Use [update-obsidian](../../skills/update-obsidian/SKILL.md) if you track this in a vault. Keep one task linked to the PR until someone verifies the deployed build.
+
+```text
+Update the project note for PR #87. Record the merge and the
+390 px browser check. Leave the real phone check open and link
+the existing task instead of adding a second one.
+```
+
+[Previous chapter](04-verify.md) | [Guide](README.md) | [Research, data and contests](06-research.md)

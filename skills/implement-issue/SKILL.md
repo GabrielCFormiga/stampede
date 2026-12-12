@@ -1,6 +1,6 @@
 ---
 name: implement-issue
-description: 'Implement a scoped issue or feature with tests, from the first failing behavior to a reviewable diff. Use for ''pega a issue'' or ''faz a #42''.'
+description: 'Implement a scoped issue or feature with tests, from the first failing behavior to a reviewable diff. Use for requests like ''Pick up this issue'' or ''Implement #42''.'
 ---
 
 # Implement an issue

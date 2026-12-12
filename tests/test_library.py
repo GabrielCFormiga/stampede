@@ -6,7 +6,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from scripts.check import ROOT, validate, violations
+from scripts.check import ROOT, ROUTE, ROUTER, validate, violations
 from scripts.install import SOURCE, install
 
 
@@ -29,6 +29,50 @@ class LibraryTests(unittest.TestCase):
             self.assertEqual(list(directory.iterdir()), [directory / "qa-flow"])
             skill = Path("qa-flow/SKILL.md")
             self.assertEqual((directory / skill).read_bytes(), (SOURCE / skill).read_bytes())
+
+    def test_router_covers_installed_skills(self):
+        install(self.project, [], copy=True)
+        expected = {p.parent.name for p in SOURCE.glob("*/SKILL.md")}
+        for folder in (".agents", ".claude"):
+            directory = self.project / folder / "skills"
+            router = (directory / "stampede/SKILL.md").read_text()
+            routes = ROUTE.findall(router)
+            self.assertCountEqual(routes, expected - {"stampede"})
+            for name in routes:
+                self.assertTrue((directory / name / "SKILL.md").is_file())
+
+    def test_router_rejects_missing_duplicate_unknown_and_recursive_routes(self):
+        skill = "skills/qa-flow/SKILL.md"
+        row = "| Test a user journey | `qa-flow` |\n"
+        header = "---\nname: stampede\ndescription: 'Choose a workflow.'\n---\n\n# Router\n"
+        files = {"README.md": f"[Router]({ROUTER}) [QA]({skill})",
+                 skill: (ROOT / skill).read_text(), ROUTER: header + row}
+        self.assertEqual(list(validate(files)), [])
+        for rows in ("", row * 2, row + "| Unknown | `missing` |", row + "| Loop | `stampede` |"):
+            files[ROUTER] = header + rows
+            self.assertTrue(any("route" in problem for problem in validate(files)))
+
+    def test_router_subset_then_full_install(self):
+        subset = ["stampede", "review-pr", "qa-flow"]
+        for copy in (False, True):
+            with self.subTest(copy=copy):
+                target = self.project / ("copies" if copy else "links")
+                target.mkdir()
+                try:
+                    install(target, subset, copy=copy)
+                except PermissionError:
+                    if copy:
+                        raise
+                    self.skipTest("Symlinks unavailable")
+                for folder in (".agents", ".claude"):
+                    directory = target / folder / "skills"
+                    self.assertCountEqual([p.name for p in directory.iterdir()], subset)
+                    self.assertFalse((directory / "evaluate-issue/SKILL.md").exists())
+                install(target, [], copy=copy)
+                for folder in (".agents", ".claude"):
+                    skill = target / folder / "skills/evaluate-issue"
+                    self.assertTrue((skill / "SKILL.md").is_file())
+                    self.assertEqual(skill.is_symlink(), not copy)
 
     def test_conflict_prevents_partial_install(self):
         path = self.project / ".claude/skills/qa-flow/SKILL.md"

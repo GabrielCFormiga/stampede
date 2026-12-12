@@ -1,6 +1,6 @@
 ---
 name: shape-feature
-description: 'Turn a rough product idea or disputed requirement into a small testable spec and independent issues. Use for ''desenha o fluxo'', scoping or design interviews.'
+description: 'Turn a rough product idea or disputed requirement into a small testable spec and independent issues. Use for scoping, design interviews or requests like ''Design the user flow''.'
 ---
 
 # Shape a feature

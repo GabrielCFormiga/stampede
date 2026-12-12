@@ -1,6 +1,6 @@
 ---
 name: run-experiment
-description: 'Design, run or reproduce an NLP benchmark or model comparison with a fixed split and run manifest. Use for ''roda a avaliação'' or checking published metrics.'
+description: 'Design, run or reproduce an NLP benchmark or model comparison with a fixed split and run manifest. Use for requests like ''Run the evaluation'' or to check published metrics.'
 ---
 
 # Run a reproducible experiment

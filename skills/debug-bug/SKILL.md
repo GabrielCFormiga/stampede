@@ -1,6 +1,6 @@
 ---
 name: debug-bug
-description: 'Reproduce and fix a reported defect, flaky check or production only regression. Use for ''descobre por que quebra'' when the cause is unknown.'
+description: 'Reproduce and fix a reported defect, flaky check or production only regression. Use for requests like ''Find out why this breaks'' when the cause is unknown.'
 ---
 
 # Isolate a bug

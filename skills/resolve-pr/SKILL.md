@@ -1,6 +1,6 @@
 ---
 name: resolve-pr
-description: 'Address review comments on an existing PR, verify fixes and draft thread replies. Use for ''atende a review'' or ''resolve o PR''.'
+description: 'Address review comments on an existing PR, verify fixes and draft thread replies. Use for requests like ''Address the review feedback'' or ''Fix the issues raised on this PR''.'
 ---
 
 # Address review feedback

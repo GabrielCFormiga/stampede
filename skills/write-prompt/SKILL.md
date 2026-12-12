@@ -1,6 +1,6 @@
 ---
 name: write-prompt
-description: 'Turn a dictated request or previous session report into a verified English prompt for another agent. Use for ''monta o prompt'' or ''passa para outra sessão''.'
+description: 'Turn a dictated request or previous session report into a verified English prompt for another agent. Use for requests like ''Write a prompt'' or ''Prepare a handoff for the next session''.'
 ---
 
 # Write a handoff prompt
