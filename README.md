@@ -1,5 +1,11 @@
 # ![stampede](assets/stampede.webp)
 
+<p align="center">
+  <a href="#skills"><img src="https://img.shields.io/badge/skills-19-d4ff00?style=flat-square&labelColor=24272b" alt="19 skills"></a>
+  <a href="docs/guide/01-setup.md#install-skills-in-a-project"><img src="https://img.shields.io/badge/works_with-4_agents-d4ff00?style=flat-square&labelColor=24272b" alt="Works with 4 agents"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-d4ff00?style=flat-square&labelColor=24272b" alt="MIT license"></a>
+</p>
+
 I ran into a problem that almost every developer has faced-or is about to. In my day-to-day, I juggle a bunch of different models and harnesses: from frontier models by Anthropic, OpenAI, and Google, all the way to local and Chinese models I've been testing lately.
 
 The complexity only scales up when you're working across multiple machines, different operating systems, and even VMs.
@@ -22,6 +28,8 @@ The agent picks a skill, tells you why and follows its instructions. Here it use
 [See how routing works](docs/guide/routing.md) or [follow a study timer bug](docs/guide/README.md) from issue to review.
 
 ## Install
+
+You can just send your agent [this GitHub link](https://github.com/GabrielCFormiga/stampede) and ask it to download Stampede for you.
 
 From this checkout, run the installer with Python 3.9 or later. Replace `../my-project` with an existing project directory.
 
