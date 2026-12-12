@@ -83,4 +83,4 @@ if __name__ == "__main__":
     problems.extend(validate(dict(files(bool(args.commit_msg)))))
     if problems:
         sys.exit("\n".join(problems))
-    print("gstack checks passed")
+    print("stampede checks passed")

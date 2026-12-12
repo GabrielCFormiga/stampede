@@ -1,4 +1,4 @@
-# Working in gstack
+# Working in stampede
 
 This is a portable collection of workflows. Keep one canonical folder per skill under `skills/`. Treat copies in tool discovery directories as generated files. Read the relevant skill directly when discovery is unavailable.
 

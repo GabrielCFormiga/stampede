@@ -1,4 +1,4 @@
-# gstack
+# ![stampede](assets/stampede.webp)
 
 I ran into a problem that almost every developer has faced-or is about to. In my day-to-day, I juggle a bunch of different models and harnesses: from frontier models by Anthropic, OpenAI, and Google, all the way to local and Chinese models I've been testing lately.
 
@@ -85,7 +85,7 @@ The installer leaves project instructions, Git hooks and global settings alone. 
 
 ### Using Orca worktrees
 
-Install into the checkout where you start the session. Local links in one worktree do not travel with Git. For repeated use, run the installer from a stable gstack checkout as part of your project's [Orca worktree setup](https://orca.dev/docs/model/worktrees). Check for existing project skills before adding names.
+Install into the checkout where you start the session. Local links in one worktree do not travel with Git. For repeated use, run the installer from a stable stampede checkout as part of your project's [Orca worktree setup](https://orca.dev/docs/model/worktrees). Check for existing project skills before adding names.
 
 For Orca operations, use the IDE's bundled `orca-cli` skill. The examples assume the macOS command `orca`. Follow the installed guide for your platform and host. The separate [Orca Security catalog](https://github.com/orcasecurity/orca-skills) covers cloud security. Its scanner and MCP server are independent of the IDE.
 
