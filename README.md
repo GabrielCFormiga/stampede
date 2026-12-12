@@ -13,12 +13,16 @@ No more slop.
 
 <p>
   <a href="https://orca.dev/"><img src="assets/orca.png" width="48" height="48" alt="Orca IDE"></a>
+  <a href="https://claude.com/product/claude-code"><img src="assets/claude.png" width="48" height="48" alt="Claude Code"></a>
+  <a href="https://openai.com/codex/"><img src="assets/openai.png" width="48" height="48" alt="OpenAI Codex"></a>
+  <a href="https://antigravity.google/docs/cli-overview"><img src="assets/gemini.png" width="48" height="48" alt="Gemini via agy"></a>
+  <a href="https://github.com/"><img src="assets/github.png" width="48" height="48" alt="GitHub"></a>
   <a href="https://obsidian.md/"><img src="assets/obsidian.png" width="48" height="48" alt="Obsidian"></a>
 </p>
 
-I start my sessions in [Orca](https://orca.dev/), give each active PR its own worktree and test the change in that workspace. I keep decisions and open tasks in [Obsidian](https://obsidian.md/). When a PR lands but still needs a mobile check, that check stays on my list.
+I start my sessions in [Orca](https://orca.dev/) and switch between [Claude Code](https://claude.com/product/claude-code), [OpenAI Codex](https://openai.com/codex/) and [Gemini via `agy`](https://antigravity.google/docs/cli-overview). I track issues and PRs on [GitHub](https://github.com/) and keep decisions and open tasks in [Obsidian](https://obsidian.md/).
 
-For example, I use [review-worktree](skills/review-worktree/SKILL.md) to isolate a PR, [review-pr](skills/review-pr/SKILL.md) to check the exact commit and [update-obsidian](skills/update-obsidian/SKILL.md) to record what remains. Both apps are optional for the rest of the library.
+Each active PR gets its own worktree. I use [review-worktree](skills/review-worktree/SKILL.md) to set it up and [review-pr](skills/review-pr/SKILL.md) to check the exact commit. If the PR lands but still needs a mobile check, [update-obsidian](skills/update-obsidian/SKILL.md) keeps that task on my list.
 
 ## Start here
 
