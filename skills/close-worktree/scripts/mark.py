@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 PREFIX = {"ready": "🗑️ Ready to remove ", "after-exit": "🗑️ Only after exit "}
@@ -20,7 +21,7 @@ def orca(args, *command):
     result = subprocess.run([args.cli, *command, "--environment", "local", "--json"],
                             capture_output=True, encoding="utf-8", timeout=30, check=True)
     reply = json.loads(result.stdout)
-    require(reply["ok"] is True, "Orca did not confirm the request")
+    require(reply["ok"] is True and isinstance(reply["result"], dict), "Orca did not confirm the request")
     return reply["result"]
 
 
@@ -49,6 +50,89 @@ def checkout(args):
     return status
 
 
+def foreground_codex(pid):
+    # Accept only the process running this check, directly or via its command shell.
+    # A child server or another Codex in the same directory can outlive the session.
+    if os.name != "posix" or type(pid) is not int or pid <= 1:
+        return False
+    current = os.getppid()
+    try:
+        for _ in range(2):
+            row = subprocess.check_output(
+                ["ps", "-p", str(current), "-o", "ppid=,pgid=,tpgid=,comm="],
+                text=True, stderr=subprocess.DEVNULL, timeout=3)
+            parent, group, foreground, command = row.strip().split(None, 3)
+            name = Path(command).name
+            if current == pid:
+                return name == "codex" and int(group) == int(foreground) == pid
+            if name not in ("sh", "bash", "dash", "zsh", "fish"):
+                return False
+            current = int(parent)
+    except CHECK_ERRORS:
+        return False
+    return False
+
+
+def owns_listener(port, tree, agent, reporter):
+    if not isinstance(port, dict) or not isinstance(port.get("owner"), dict):
+        return False
+    owner = port["owner"]
+    if not (port.get("kind") == "workspace" and port.get("processName") == "codex"
+            and type(port.get("port")) is int and 0 < port["port"] <= 65535
+            and owner.get("confidence") in ("cwd", "command")
+            and owner.get("worktreeId") == tree["id"] and owner.get("path") == tree["path"]):
+        return False
+    return (agent.get("agentType") == reporter["agentIdentity"] == "codex"
+            and agent.get("hasLivePty") is True and reporter.get("connected") is True
+            and reporter.get("orphaned") is False and reporter.get("ptyId")
+            and reporter.get("executionHostId") == "local"
+            and reporter.get("worktreeId") == os.environ.get("ORCA_WORKTREE_ID") == tree["id"]
+            and os.environ.get("ORCA_TERMINAL_HANDLE") == reporter["handle"]
+            and os.environ.get("ORCA_PANE_KEY") == agent["paneKey"]
+            and foreground_codex(port.get("pid")))
+
+
+def check_ports(args, tree, agent, reporter):
+    try:
+        scan = orca(args, "ports", "--worktree", args.worktree)
+    except CHECK_ERRORS as error:
+        raise ValueError("Port scan unavailable. Recheck from outside the checkout") from error
+    reason = scan.get("unavailableReason")
+    ports = scan.get("ports")
+    require(scan.get("executionHostId") == "local" and not reason and not scan.get("truncated")
+            and isinstance(ports, list),
+            f"Port scan unavailable ({reason or 'incomplete local scan'}). Recheck from outside the checkout")
+    if not ports:
+        return
+    require(args.action == "after-exit", "Active listener blocks ready. Recheck from outside after it exits")
+    require(len(ports) == 1 and owns_listener(ports[0], tree, agent, reporter),
+            "Active listener cannot be tied to the reporting process. "
+            "Exit the session and recheck with ready from outside the checkout")
+    # Orca updates owner.displayName when we change the sidebar title.
+    return tuple(ports[0].get(key) for key in ("id", "pid", "port", "bindHost", "protocol"))
+
+
+class TerminalMismatch(ValueError):
+    """An empty terminal list may precede the workspace summary after exit."""
+
+
+def check_terminals(row, terminals):
+    live = terminals["terminals"]
+    require(isinstance(live, list), "Invalid terminal list")
+    require(terminals.get("truncated") is False, "Inconsistent terminal activity. "
+            f"terminal list truncated={terminals.get('truncated')!r}, expected False")
+    expected = dict(liveTerminalCount=len(live), terminalVerdict="live" if live else "none",
+                    hasAttachedPty=bool(live))
+    differences = [f"{key}={row.get(key)!r}, expected {value!r}" for key, value in expected.items()
+                   if type(row.get(key)) is not type(value) or row[key] != value]
+    if differences:
+        message = "Inconsistent terminal activity. " + ". ".join(differences)
+        if not live:
+            raise TerminalMismatch(message)
+        raise ValueError(message)
+    return live
+
+
 def activity(args, tree):
     listing = orca(args, "worktree", "ps", "--limit", "10000")
     require(listing["truncated"] is False, "Incomplete workspace list")
@@ -57,37 +141,63 @@ def activity(args, tree):
     require(len(rows) == 1, "Missing or ambiguous local checkout")
     row = rows[0]
     require(row["workspaceKind"] == "git" and row["address"]["worktree"] == args.worktree
+            and row["address"]["environment"] == "local"
             and row["worktreeId"] == tree["id"] and row["worktreeInstanceId"] == tree["instanceId"]
             and row["branch"] == tree["branch"] and row["isMainWorktree"] is False
-            and row["childWorktreeIds"] == tree["childWorktreeIds"] == []
-            and row["unverifiableTerminalCount"] == 0, "Unverified workspace or child activity")
+            and row["childWorktreeIds"] == tree["childWorktreeIds"] == [],
+            "Unverified workspace or child activity")
+    require(row.get("unverifiableTerminalCount") == 0,
+            f"unverifiableTerminalCount={row.get('unverifiableTerminalCount')!r}, expected 0")
     agents = row["agents"]
-    reporter = None
+    agent = None
     if args.action == "after-exit":
-        require(args.session and len(agents) == 1 and agents[0]["orcaSessionId"] == args.session
+        require(args.session and len(agents) == 1 and isinstance(agents[0], dict)
+                and agents[0].get("orcaSessionId") == args.session
                 and not agents[0].get("children"), "Expected only the reporting session")
-        reporter = agents[0].get("paneKey")
+        agent = agents[0]
+        require(agent.get("paneKey") and agent.get("hasLivePty", True) is True,
+                "Missing live reporting pane")
     else:
         require(agents == [] and not args.session, "Another session is attached")
 
-    target = ["--worktree", args.worktree]
-    ports = orca(args, "ports", *target)
-    require(ports["executionHostId"] == "local" and not ports.get("unavailableReason")
-            and ports["ports"] == [], "Active ports or unavailable port scan")
-    terminals = orca(args, "terminal", "list", *target)
-    live = terminals["terminals"]
-    require(terminals["truncated"] is False and len(live) == row["liveTerminalCount"]
-            and row["terminalVerdict"] == ("live" if live else "none")
-            and row["hasAttachedPty"] is bool(live), "Inconsistent terminal activity")
+    live = check_terminals(row, orca(args, "terminal", "list", "--worktree", args.worktree))
+    reporter = None
     idle = {}
     for terminal in live:
-        if reporter and reporter == f"{terminal['tabId']}:{terminal['leafId']}":
+        require(isinstance(terminal, dict) and terminal.get("handle") and not terminal.get("orphaned")
+                and terminal.get("connected", True) is True, "Orphaned or disconnected terminal")
+        require(terminal.get("worktreeId", tree["id"]) == tree["id"]
+                and terminal.get("executionHostId", "local") == "local",
+                "Terminal belongs to another workspace or host")
+        if agent and agent["paneKey"] == f"{terminal['tabId']}:{terminal['leafId']}":
+            require(reporter is None and terminal.get("agentIdentity")
+                    and terminal["agentIdentity"] == agent.get("agentType", terminal["agentIdentity"]),
+                    "Ambiguous or mismatched reporting terminal")
+            reporter = terminal
             continue
-        require(not terminal.get("agentIdentity") and not terminal.get("orphaned"),
-                "Another agent or orphaned terminal is attached")
+        require(not terminal.get("agentIdentity"), "Another agent is attached")
         idle[terminal["handle"]] = terminal["lastOutputAt"]
+    require(not agent or reporter, "Missing reporting terminal")
+    require(len(idle) + bool(reporter) == len(live) and (not reporter or reporter["handle"] not in idle),
+            "Duplicate terminal handle")
     require(set(idle) == set(args.idle_terminal), "Check each additional shell for active work")
-    return reporter, idle, checkout(args)
+    listener = check_ports(args, tree, agent, reporter)
+    identity = reporter and (agent["paneKey"], reporter["handle"], reporter["agentIdentity"],
+                             reporter.get("ptyId"), reporter.get("incarnationId"))
+    return identity, idle, listener, checkout(args)
+
+
+def stable_activity(args, tree):
+    # Restart both reads after a transient mismatch. Never retry a write or its final check.
+    for attempt in range(3):
+        try:
+            observed = activity(args, tree)
+            require(activity(args, tree) == observed, "Checkout or terminal activity changed")
+            return observed
+        except TerminalMismatch:
+            if args.action != "ready" or attempt == 2:
+                raise
+            time.sleep(0.25)
 
 
 def title(tree):
@@ -142,9 +252,8 @@ def apply(args, tree, state):
     if clearing:
         desired = original
     else:
-        observed = activity(args, tree)
+        observed = stable_activity(args, tree)
         desired = ["fixed", PREFIX[args.action] + original[1]]
-        require(activity(args, tree) == observed, "Checkout or terminal activity changed")
     latest = show(args)
     require(latest["instanceId"] == tree["instanceId"] and latest["id"] == tree["id"]
             and latest["branch"] == tree["branch"] and latest["childWorktreeIds"] == tree["childWorktreeIds"]

@@ -28,7 +28,11 @@ args = sys.argv[1:]
 assert args[-3:] == ["--environment", "local", "--json"]
 cmd = args[:2]
 if cmd == ["worktree", "ps"]:
-    result = dict(truncated=data.get("truncated", False), worktrees=[data["row"]])
+    data["scans"] += 1
+    row = data["row"].copy()
+    if data.get("snapshots"):
+        row.update(data["snapshots"].pop(0))
+    result = dict(truncated=data.get("truncated", False), worktrees=[row])
 else:
     assert args[args.index("--worktree") + 1] == tree["address"]["worktree"]
     if cmd == ["worktree", "show"]:
@@ -38,22 +42,34 @@ else:
         result = dict(worktree=tree)
     elif cmd == ["worktree", "set"]:
         assert len(args) == 9 and args[4] == "--display-name"
+        data["scans_at_write"] = data["scans"]
         data["writes"].append(args[5])
         if not data.get("deny"):
             tree["displayName"] = args[5] or "review/timer"
             tree["displayNameMode"] = "fixed" if args[5] else "automatic"
+            for port in data["ports"]:
+                if port.get("owner"):
+                    port["owner"]["displayName"] = tree["displayName"]
             if data.pop("new_head", False):
                 tree["head"] = "c" * 40
             if data.pop("new_work", False):
                 (Path(tree["path"]) / "draft.txt").write_text("keep me")
             if data.pop("new_listener", False):
                 data["ports"].append(dict(kind="workspace"))
+            if data.pop("lost_pane", False):
+                data["terminals"] = []
+                data["row"].update(liveTerminalCount=0, hasAttachedPty=False, terminalVerdict="none")
+            if data.pop("replaced_pty", False):
+                data["terminals"][0]["ptyId"] = "replacement"
+            if data.pop("changed_port", False):
+                data["ports"][0]["port"] += 1
         result = dict(worktree=tree)
     elif cmd == ["terminal", "list"]:
-        result = dict(truncated=False, terminals=data["terminals"])
+        result = dict(truncated=data.get("terminal_truncated", False), terminals=data["terminals"])
     else:
         assert args[0] == "ports"
         result = dict(executionHostId="local", ports=data["ports"])
+        result.update(data.get("scan", {}))
 path.write_text(json.dumps(data))
 if cmd == ["worktree", "set"] and (data.get("lost") or data.get("deny")):
     sys.exit(1)
@@ -85,7 +101,10 @@ class SidebarTests(unittest.TestCase):
         self.row = dict(common, worktreeId="repo::tree", worktreeInstanceId="one",
                         workspaceKind="git", agents=[], liveTerminalCount=0,
                         unverifiableTerminalCount=0, terminalVerdict="none", hasAttachedPty=False)
-        self.data = dict(tree=self.tree, row=self.row, reads=0, writes=[], ports=[], terminals=[])
+        self.data = dict(tree=self.tree, row=self.row, reads=0, scans=0, writes=[], ports=[], terminals=[])
+        self.env = dict(os.environ, XDG_STATE_HOME=str(self.root / "state"))
+        for key in ("ORCA_WORKTREE_ID", "ORCA_TERMINAL_HANDLE", "ORCA_PANE_KEY"):
+            self.env.pop(key, None)
 
     def invoke(self, action, *extra, success=True):
         self.path.write_text(json.dumps(self.data))
@@ -93,7 +112,7 @@ class SidebarTests(unittest.TestCase):
             [sys.executable, str(self.script), action, "--cli", str(self.cli),
              "--worktree", SELECTOR, "--path", str(self.checkout), "--head", self.head, *extra],
             cwd=self.root, capture_output=True, text=True,
-            env=dict(os.environ, XDG_STATE_HOME=str(self.root / "state")),
+            env=self.env,
         )
         self.data = json.loads(self.path.read_text())
         self.tree, self.row = self.data["tree"], self.data["row"]
@@ -118,13 +137,20 @@ class SidebarTests(unittest.TestCase):
         self.assertEqual(self.data["writes"][-1], "")
         self.assertEqual(self.tree["displayNameMode"], "automatic")
 
-    def test_reporter_with_verified_idle_shell(self):
-        self.row.update(agents=[dict(orcaSessionId="reporter", paneKey="tab:a")],
-                        liveTerminalCount=2, hasAttachedPty=True, terminalVerdict="live")
+    def reporter(self):
+        self.row.update(agents=[dict(orcaSessionId="reporter", paneKey="tab:a",
+                                     agentType="codex", hasLivePty=True)],
+                        liveTerminalCount=1, hasAttachedPty=True, terminalVerdict="live")
         self.data["terminals"] = [
-            dict(handle="agent", tabId="tab", leafId="a", agentIdentity="codex"),
-            dict(handle="setup", tabId="tab", leafId="b", lastOutputAt=10),
+            dict(handle="agent", tabId="tab", leafId="a", agentIdentity="codex",
+                 connected=True, orphaned=False, ptyId="pty", executionHostId="local",
+                 worktreeId=self.tree["id"])
         ]
+
+    def test_reporter_with_verified_idle_shell(self):
+        self.reporter()
+        self.row["liveTerminalCount"] = 2
+        self.data["terminals"].append(dict(handle="setup", tabId="tab", leafId="b", lastOutputAt=10))
         self.invoke("ready", success=False)
         self.invoke("after-exit", "--session", "other", success=False)
         self.invoke("after-exit", "--session", "reporter", success=False)
@@ -134,6 +160,162 @@ class SidebarTests(unittest.TestCase):
         self.data["terminals"] = []
         self.invoke("ready")
         self.assertEqual(self.data["writes"], [EXIT, READY])
+
+    def test_reporter_must_match_one_live_agent_terminal(self):
+        self.reporter()
+        self.data["terminals"] = []
+        self.row.update(liveTerminalCount=0, hasAttachedPty=False, terminalVerdict="none")
+        self.invoke("after-exit", "--session", "reporter", success=False)
+        self.reporter()
+        self.data["terminals"].append(dict(self.data["terminals"][0], handle="second"))
+        self.row["liveTerminalCount"] = 2
+        self.invoke("after-exit", "--session", "reporter", success=False)
+        for agent, terminal in [({"hasLivePty": False}, {}), ({"paneKey": None}, {}),
+                                ({}, {"orphaned": True}), ({}, {"connected": False}),
+                                ({}, {"agentIdentity": "claude"}), ({}, {"agentIdentity": None}),
+                                ({}, {"worktreeId": "other"})]:
+            with self.subTest(agent=agent, terminal=terminal):
+                self.reporter()
+                self.row["agents"][0].update(agent)
+                self.data["terminals"][0].update(terminal)
+                self.invoke("after-exit", "--session", "reporter", success=False)
+        self.assertEqual(self.data["writes"], [])
+
+    def test_reporter_disappears_or_is_replaced_during_write(self):
+        for change in ("lost_pane", "replaced_pty"):
+            with self.subTest(change=change):
+                self.reporter()
+                self.data[change] = True
+                self.data["writes"] = []
+                self.invoke("after-exit", "--session", "reporter", success=False)
+                self.assertEqual(self.data["writes"], [EXIT, NAME])
+
+    def test_after_exit_with_unproven_codex_listener(self):
+        self.reporter()
+        self.data["ports"] = [dict(kind="workspace", processName="codex",
+                                   owner=dict(confidence="cwd"))]
+        result = self.invoke("after-exit", "--session", "reporter", success=False)
+        self.assertIn("from outside", result)
+        self.assertIn("ready", result)
+        self.assertEqual(self.data["writes"], [])
+        self.data["ports"] = []
+        self.invoke("after-exit", "--session", "reporter")
+        self.assertEqual(self.data["writes"], [EXIT])
+
+    def test_unavailable_scan_and_active_listener_are_distinct(self):
+        for action in ("ready", "after-exit"):
+            args = [action]
+            if action == "after-exit":
+                self.reporter()
+                args.extend(["--session", "reporter"])
+            self.data.update(scan=dict(unavailableReason="busy"), ports=[])
+            result = self.invoke(*args, success=False)
+            self.assertIn("Port scan unavailable", result)
+            self.assertIn("busy", result)
+            for scan in (dict(executionHostId="remote"), dict(truncated=True)):
+                self.data["scan"] = scan
+                self.assertIn("Port scan unavailable", self.invoke(*args, success=False))
+            self.data.update(scan={}, ports=[dict(kind="workspace", port=8000)])
+            self.assertIn("Active listener", self.invoke(*args, success=False))
+            self.assertEqual(self.data["writes"], [])
+
+    def codex_listener(self):
+        self.reporter()
+        self.env.update(ORCA_TERMINAL_HANDLE="agent", ORCA_PANE_KEY="tab:a",
+                        ORCA_WORKTREE_ID=self.tree["id"], PATH=str(self.root) + os.pathsep + os.environ["PATH"])
+        self.data["ports"] = [dict(kind="workspace", processName="codex", pid=4200, port=8000,
+                                   owner=dict(confidence="cwd", worktreeId=self.tree["id"],
+                                              path=str(self.checkout)))]
+        # The helper runs in a shell launched by the foreground Codex process.
+        ps = self.root / "ps"
+        ps.write_text("""#!/usr/bin/env python3
+import sys
+pid = sys.argv[sys.argv.index("-p") + 1]
+print("100 4200 4200 codex" if pid == "4200" else "4200 101 0 /bin/zsh")
+""")
+        ps.chmod(0o700)
+
+    def test_block_unverified_listeners(self):
+        for case in ("other pid", "wrong terminal", "other workspace", "unknown owner",
+                     "extra listener", "unavailable", "background", "missing pane"):
+            with self.subTest(case=case):
+                self.codex_listener()
+                port = self.data["ports"][0]
+                if case == "other pid":
+                    port["pid"] = 4201
+                elif case == "wrong terminal":
+                    self.env["ORCA_TERMINAL_HANDLE"] = "other"
+                elif case == "missing pane":
+                    del self.env["ORCA_PANE_KEY"]
+                elif case == "other workspace":
+                    port["owner"]["worktreeId"] = "other"
+                elif case == "unknown owner":
+                    del port["owner"]
+                elif case == "extra listener":
+                    self.data["ports"].append(dict(port, port=8001))
+                elif case == "unavailable":
+                    (self.root / "ps").write_text("#!/bin/sh\nexit 1\n")
+                else:
+                    (self.root / "ps").write_text("#!/bin/sh\necho 100 4200 4201 codex\n")
+                self.invoke("after-exit", "--session", "reporter", success=False)
+                self.assertEqual(self.data["writes"], [])
+
+    def test_only_foreground_reporting_process_can_own_listener(self):
+        self.codex_listener()
+        self.invoke("after-exit", "--session", "reporter")
+        self.assertEqual(self.data["writes"], [EXIT])
+        self.row.update(agents=[], liveTerminalCount=0, hasAttachedPty=False, terminalVerdict="none")
+        self.data["terminals"] = []
+        self.invoke("ready", success=False)
+        self.assertEqual(self.data["writes"], [EXIT])
+
+    def test_verified_listener_does_not_exempt_other_agents_or_pending_work(self):
+        self.codex_listener()
+        self.row["agents"].append(dict(orcaSessionId="second", paneKey="tab:b"))
+        self.invoke("after-exit", "--session", "reporter", success=False)
+        self.row["agents"].pop()
+        (self.checkout / "draft.txt").write_text("keep")
+        self.assertIn("untracked files", self.invoke("after-exit", "--session", "reporter", success=False))
+        self.assertEqual(self.data["writes"], [])
+
+    def test_changed_listener_revokes_conditional_mark(self):
+        self.codex_listener()
+        self.data["changed_port"] = True
+        self.invoke("after-exit", "--session", "reporter", success=False)
+        self.assertEqual(self.data["writes"], [EXIT, NAME])
+
+    def test_ready_reports_terminal_fields_and_bounds_rechecks(self):
+        self.row.update(hasAttachedPty=True, terminalVerdict="live", liveTerminalCount=1)
+        result = self.invoke("ready", success=False)
+        for field in ("liveTerminalCount=1", "terminalVerdict='live'", "hasAttachedPty=True",
+                      "expected 0", "expected 'none'", "expected False"):
+            self.assertIn(field, result)
+        self.assertEqual(self.data["scans"], 3)
+        self.assertEqual(self.data["writes"], [])
+        self.row.update(hasAttachedPty=False, terminalVerdict="none", liveTerminalCount=0)
+        self.invoke("ready")
+        self.assertEqual(self.data["writes"], [READY])
+
+    def test_ready_needs_two_fresh_consistent_reads_after_mismatch(self):
+        self.data["snapshots"] = [{}, dict(hasAttachedPty=True)]
+        self.invoke("ready")
+        self.assertEqual(self.data["scans_at_write"], 4)
+        self.assertEqual(self.data["writes"], [READY])
+
+    def test_ready_stops_if_agent_appears_during_recheck(self):
+        self.data["snapshots"] = [dict(hasAttachedPty=True), dict(agents=[dict(orcaSessionId="new")])]
+        self.assertIn("Another session", self.invoke("ready", success=False))
+        self.assertEqual(self.data["scans"], 2)
+        self.assertEqual(self.data["writes"], [])
+
+    def test_no_retry_for_incomplete_list_or_after_write(self):
+        self.data["terminal_truncated"] = True
+        self.assertIn("truncated=True", self.invoke("ready", success=False))
+        self.assertEqual(self.data["scans"], 1)
+        self.assertEqual(self.data["writes"], [])
+        self.data.update(terminal_truncated=False, snapshots=[{}, {}, dict(hasAttachedPty=True)])
+        self.assertIn("hasAttachedPty=True", self.invoke("ready", success=False))
+        self.assertEqual(self.data["writes"], [READY, NAME])
 
     def test_fail_closed(self):
         for key, value in [("isMainWorktree", True), ("head", "b" * 40),

@@ -79,7 +79,7 @@ Use any prompt below with `/stampede` or call the linked skill directly.
 | [review-worktree](skills/review-worktree/SKILL.md) | Set up a separate worktree for PR #87 without switching my branch. |
 | [review-pr](skills/review-pr/SKILL.md) | Can we merge PR #87? Check the current head and stop at the verdict. |
 | [resolve-pr](skills/resolve-pr/SKILL.md) | Check the review comments and fix the issues that still apply. |
-| [close-worktree](skills/close-worktree/SKILL.md) | Prepare this worktree for removal after the squash merge. Mark it in Orca and leave it in place. |
+| [close-worktree](skills/close-worktree/SKILL.md) | Prepare this worktree for removal after the squash merge. If only this Codex session remains, mark it Only after exit in Orca. Leave it in place. |
 | [update-obsidian](skills/update-obsidian/SKILL.md) | Update the team's task list in Obsidian and flag anything that still needs QA. |
 
 </details>

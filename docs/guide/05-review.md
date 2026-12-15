@@ -61,6 +61,10 @@ Ask "Can I remove this worktree?" for a read-only assessment. Run `/close-worktr
 
 The mark changes only the display name. It never expires automatically. Recheck before removal. To reuse the checkout, ask "Restore this worktree's original Orca title." The helper restores automatic branch naming or the original custom text. It stops if someone changed the title manually.
 
+If Orca shows a listener named `codex`, run the check from the session that is finishing. Stampede can mark **Only after exit** when the only listener belongs to that exact foreground Codex process and all other checks pass. This requires a matching Orca terminal and a local `ps` that reports parent and foreground process groups. A matching working directory alone leaves ownership unverified.
+
+Once the session exits, ask from another checkout, "Recheck the timer review worktree. Mark it ready only if every check passes. Leave it in place." Any listener or unavailable scan blocks **Ready to remove**. If Orca still reports conflicting terminal activity after bounded rechecks, the error names the fields and expected values. Check both the workspace summary and the terminal list before retrying.
+
 The helper stores the original mode, title, applied mark and revision under `$XDG_STATE_HOME/stampede/marks` or `~/.local/state/stampede/marks`. Keep this private state on the same machine. If it is missing, restore the name manually. Orca does not lock the title during the operation, so avoid editing it concurrently.
 
 [Previous chapter](04-verify.md) | [Guide](README.md) | [Research, data and contests](06-research.md)

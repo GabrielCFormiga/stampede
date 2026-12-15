@@ -47,7 +47,11 @@ python3 "$skill_dir/scripts/mark.py" after-exit --cli "$executable" \
   --worktree "$selector" --path "$checkout" --head "$head" --session "$session_id"
 ```
 
-Use the reporter's exact `orcaSessionId` from `worktree ps`. Match the pane to your own session. For `ready` or `clear`, replace the action and omit `--session`.
+Use your exact `orcaSessionId` from `worktree ps`. Match its `paneKey` to exactly one live agent terminal by joining `tabId` and `leafId` with a colon. A missing session ID, a duplicate match or an orphaned pane blocks `after-exit`. For `ready` or `clear`, replace the action and omit `--session`.
+
+Run `after-exit` directly from the reporting session. The helper can accept one local workspace listener when its PID belongs to the foreground Codex process invoking the helper. It checks the Orca workspace, pane and terminal against the inherited environment and verifies the process with `ps`. Never supply those environment values yourself or exempt a service by name or directory. If ownership cannot be verified, leave the title alone and repeat the full assessment from outside after the session exits. An unavailable scan blocks both marks. Any listener blocks `ready`.
+
+After exit, a terminal close receipt alone cannot establish readiness. For an empty terminal list that disagrees with the workspace summary, `ready` can restart the read-only checks twice. It needs two consecutive consistent observations before writing. If the disagreement persists, report the fields and values from the helper. Compare fresh `worktree ps` and `terminal list` results for the same selector before trying again.
 
 For either positive mark, add `--idle-terminal "$handle"` once per extra shell **only** after confirming it is idle and has no unsaved input or background work. Never exempt an agent. An unknown shell blocks marking. When ignored files exist, supply `--reviewed-ignored` only after checking them and verifying that nothing unique would be lost. Recheck any change before retrying.
 
