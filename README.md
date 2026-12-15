@@ -39,6 +39,8 @@ python3 scripts/install.py ../my-project
 
 Start a new session in that project. Use `/stampede` in Claude Code or Antigravity CLI, `$stampede` in Codex, or ask Gemini CLI to use the stampede skill. See [setup](docs/guide/01-setup.md) for a preview, selected skills, Windows and worktrees.
 
+Check an existing installation without changing it with `python3 scripts/install.py ../my-project --diagnose`.
+
 ## My daily setup
 
 <p>
@@ -62,10 +64,10 @@ Use any prompt below with `/stampede` or call the linked skill directly.
 | Skill | Try asking |
 | --- | --- |
 | [shape-feature](skills/shape-feature/SKILL.md) | I want to resume a study session on another device. What's the smallest useful change? |
-| [evaluate-issue](skills/evaluate-issue/SKILL.md) | Do we still need issue #42 after the latest PR? |
+| [evaluate-issue](skills/evaluate-issue/SKILL.md) | Check issue #42 against main and list the criteria we can verify. |
 | [write-prompt](skills/write-prompt/SKILL.md) | Turn these notes into a prompt I can use in the next session. |
 | [implement-issue](skills/implement-issue/SKILL.md) | Implement issue #42 and show that the timer keeps its deadline after a reload. |
-| [orchestrate-issue](skills/orchestrate-issue/SKILL.md) | Split this epic into PRs. Which ones can we work on in parallel? |
+| [orchestrate-issue](skills/orchestrate-issue/SKILL.md) | Coordinate this epic and hand off the remaining work per checkout. |
 
 </details>
 
@@ -75,9 +77,9 @@ Use any prompt below with `/stampede` or call the linked skill directly.
 | Skill | Try asking |
 | --- | --- |
 | [review-worktree](skills/review-worktree/SKILL.md) | Set up a separate worktree for PR #87 without switching my branch. |
-| [review-pr](skills/review-pr/SKILL.md) | Review PR #87 and show me the comments before posting them. |
+| [review-pr](skills/review-pr/SKILL.md) | Can we merge PR #87? Check the current head and stop at the verdict. |
 | [resolve-pr](skills/resolve-pr/SKILL.md) | Check the review comments and fix the issues that still apply. |
-| [close-worktree](skills/close-worktree/SKILL.md) | We squash-merged the PR. Is it safe to remove the worktree? |
+| [close-worktree](skills/close-worktree/SKILL.md) | Prepare this worktree for removal after the squash merge. Mark it in Orca and leave it in place. |
 | [update-obsidian](skills/update-obsidian/SKILL.md) | Update the team's task list in Obsidian and flag anything that still needs QA. |
 
 </details>

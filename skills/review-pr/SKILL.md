@@ -1,11 +1,21 @@
 ---
 name: review-pr
-description: 'Review a PR or local diff for actionable regressions and missing requirements. Use for requests like ''Review this PR'' or a second opinion before a push. Default to a read-only draft.'
+description: 'Review a PR or local diff for regressions or check merge readiness. Use for ''Review this PR'' or ''Can we merge yet?''. Default to a read-only draft.'
 ---
 
 # Review a change
 
 For an Orca review, follow the bundled `orca-cli` guide. Compare the current workspace's references and local HEAD with the requested PR. If they differ, inspect the pinned diff directly or use a dedicated review checkout. Never switch the author's active branch to perform a review.
+
+## Check merge readiness
+
+For "Can we merge?", identify the repository, intended base and open PR containing the requested changes. Compare local commits and uncommitted edits with the published head. If an earlier PR merged and new work exists only locally, say which changes lack a PR. Never transfer the earlier approval to that work.
+
+Check draft state, required reviews and unresolved blocking threads, required CI results, conflicts and host merge rules for the current base and head. Distinguish approval on an older head from review of the current change. Check whether the host still counts it and name any unreviewed delta. Recheck both revisions before answering. If either moved, refresh the evidence or report the gap.
+
+Return ready, blocked or unverified with the PR, base, head, checks, review evidence and next action. Reserve ready for confirmed requirements. A readiness question alone stops here without posting, opening a PR, merging or deploying. If a code review was also requested, include its findings in the verdict.
+
+## Review the diff
 
 Pin the base and head. Compare from the merge base. For local edits include staged, unstaged and relevant new files. Read the issue, spec, previous discussions and check results for this head.
 

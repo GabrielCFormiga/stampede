@@ -22,3 +22,11 @@ Check the launch receipt before starting anything else. A delivered prompt only 
 On each handoff, inspect the actual diff and proof. After a squash, compare the child patch to the new base and check that parent changes will not be replayed. Refresh head and CI before acting on a review. Never infer merge permission from approval.
 
 Report a short update on material changes. On restart, rebuild state from Git and the tracker. If work is blocked, name the dependency and continue independent rows. Finish with integrated behavior, outstanding checks and ownership of cleanup.
+
+For a cleanup handoff, reconcile each target from outside before reporting it removed. Use `close-worktree` when installed and closure was requested. Keep the handoff read only otherwise. Report who owns the next action even when the PR has merged.
+
+| Checkout and head | Evidence preserved | Observed state | Owner and next action |
+| --- | --- | --- | --- |
+| Timer review at `7ab3210` | Review delivered | Retained, reporting session open | Reviewer exits and rechecks |
+| Timer tests at `81cf004` | Verified export copy | Removed, absent from complete listing and disk | No action |
+| Timer UI at `f21da09` | Published patch | Unconfirmed, response lost | Coordinator checks host before retry |
