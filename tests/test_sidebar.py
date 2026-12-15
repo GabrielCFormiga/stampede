@@ -42,6 +42,12 @@ else:
         if not data.get("deny"):
             tree["displayName"] = args[5] or "review/timer"
             tree["displayNameMode"] = "fixed" if args[5] else "automatic"
+            if data.pop("new_head", False):
+                tree["head"] = "c" * 40
+            if data.pop("new_work", False):
+                (Path(tree["path"]) / "draft.txt").write_text("keep me")
+            if data.pop("new_listener", False):
+                data["ports"].append(dict(kind="workspace"))
         result = dict(worktree=tree)
     elif cmd == ["terminal", "list"]:
         result = dict(truncated=False, terminals=data["terminals"])
@@ -155,6 +161,30 @@ class SidebarTests(unittest.TestCase):
         self.data["rename_at"] = 2
         self.invoke("ready", success=False)
         self.assertEqual(self.data["writes"], [])
+
+    def test_new_work_during_set_revokes_mark_even_after_lost_reply(self):
+        self.data.update(new_work=True, lost=True)
+        self.invoke("ready", success=False)
+        self.assertEqual(self.data["writes"], [READY, NAME])
+        self.assertEqual(self.tree["displayName"], NAME)
+        self.assertEqual((self.checkout / "draft.txt").read_text(), "keep me")
+
+    def test_revision_change_during_set_revokes_mark(self):
+        self.data["new_head"] = True
+        self.invoke("ready", success=False)
+        self.assertEqual(self.data["writes"], [READY, NAME])
+
+    def test_listener_during_set_restores_automatic_naming(self):
+        self.tree.update(displayName="review/timer", displayNameMode="automatic")
+        self.data["new_listener"] = True
+        self.invoke("ready", success=False)
+        self.assertEqual(self.tree["displayNameMode"], "automatic")
+
+    def test_new_work_does_not_overwrite_intervening_manual_title(self):
+        self.data.update(new_work=True, rename_at=4)
+        self.invoke("ready", success=False)
+        self.assertEqual(self.tree["displayName"], "My notes")
+        self.assertEqual(self.data["writes"], [READY])
 
     def test_reused_path_does_not_inherit_ownership(self):
         self.invoke("ready")

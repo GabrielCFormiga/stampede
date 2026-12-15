@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 PREFIX = {"ready": "🗑️ Ready to remove ", "after-exit": "🗑️ Only after exit "}
+CHECK_ERRORS = (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError)
 
 
 def require(condition, message):
@@ -23,11 +24,11 @@ def orca(args, *command):
     return reply["result"]
 
 
-def show(args):
+def show(args, *, check_head=True):
     tree = orca(args, "worktree", "show", "--worktree", args.worktree)["worktree"]
     require(tree["address"]["environment"] == tree["hostId"] == "local"
             and tree["address"]["worktree"] == args.worktree
-            and tree["path"] == args.path and tree["head"] == args.head
+            and tree["path"] == args.path and (not check_head or tree["head"] == args.head)
             and tree["instanceId"] and tree["id"] and tree["isMainWorktree"] is False
             and tree["isBare"] is False and tree["isArchived"] is False,
             "Expected the verified local secondary checkout and revision")
@@ -100,6 +101,30 @@ def save(state, head, original, before, applied):
     pending.replace(state)
 
 
+def set_title(args, tree, desired, *, check_head=True):
+    name = "" if desired[0] == "automatic" else desired[1]
+    try:
+        orca(args, "worktree", "set", "--worktree", args.worktree, "--display-name", name)
+    except CHECK_ERRORS:
+        # The host may have applied the write even if the reply was lost.
+        pass
+    latest = show(args, check_head=check_head)
+    require(latest["instanceId"] == tree["instanceId"] and latest["id"] == tree["id"]
+            and latest["displayNameMode"] == desired[0]
+            and (desired[0] == "automatic" or title(latest) == desired),
+            "Orca did not confirm the requested title. Inspect before retrying")
+    return latest
+
+
+def revoke(args, tree, state, expected, original):
+    # A changed revision invalidates readiness but does not transfer title ownership.
+    latest = show(args, check_head=False)
+    require(latest["instanceId"] == tree["instanceId"] and latest["id"] == tree["id"]
+            and title(latest) == expected, "Workspace or title changed. Inspect the mark manually")
+    set_title(args, tree, original, check_head=False)
+    state.unlink()
+
+
 def apply(args, tree, state):
     current = title(tree)
     if state.exists():
@@ -129,19 +154,16 @@ def apply(args, tree, state):
     if current != desired:
         if not clearing:
             save(state, args.head, original, current, desired)
-        name = "" if desired[0] == "automatic" else desired[1]
-        try:
-            orca(args, "worktree", "set", "--worktree", args.worktree, "--display-name", name)
-        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-            pass
-        latest = show(args)
-        require(latest["instanceId"] == tree["instanceId"] and latest["id"] == tree["id"]
-                and latest["displayNameMode"] == desired[0]
-                and (desired[0] == "automatic" or title(latest) == desired),
-                "Orca did not confirm the requested title. Inspect before retrying")
+        latest = set_title(args, tree, desired, check_head=clearing)
     if clearing:
         state.unlink()
     else:
+        try:
+            require(latest["head"] == args.head and latest["branch"] == tree["branch"]
+                    and activity(args, latest) == observed, "Activity changed during marking")
+        except CHECK_ERRORS as error:
+            revoke(args, tree, state, desired, original)
+            raise ValueError(f"Restored the original title after a failed check: {error}") from error
         save(state, args.head, original, desired, desired)
     return latest["displayName"]
 
@@ -180,5 +202,5 @@ if __name__ == "__main__":
     parser.add_argument("--idle-terminal", action="append", default=[], help="Verified idle shell handle")
     try:
         print(mark(parser.parse_args()))
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+    except CHECK_ERRORS as error:
         parser.error(str(error))
