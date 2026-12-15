@@ -17,4 +17,4 @@ Rewrite each requirement as an observable outcome for a specific actor. Look for
 
 Give one verdict per issue. Use ready, partial, blocked, already delivered, obsolete or insufficient evidence. An obsolete issue needs evidence that the requirement changed. A closed ticket alone proves neither delivery nor obsolescence.
 
-Recommend the next useful change and what to exclude. For a backlog, put unblocking work first. Leave the tracker untouched.
+Recommend the next useful change and what to exclude. For a backlog, put unblocking work first. Leave the tracker untouched. If the caller also requested an update, return the exact checklist items supported by evidence for that separate step. Approval of an email template proves nothing about delivery. Keep a delivery check open until a real receipt is verified.

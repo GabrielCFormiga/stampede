@@ -21,6 +21,10 @@ Include the changed line and a way to reproduce each defect.
 
 A useful finding tells the author how to see the failure. For example, if the app treats zero remaining seconds as a missing value, a reload exactly at 09:25 could restart the timer. Check whether a caller already handles expiry before raising that concern. Recheck the PR head before publishing any authorized comments.
 
+## Check merge readiness
+
+Ask "Can we merge PR #87?" for a read-only readiness check. Expect the current base and head, approvals, checks, conflicts and any missing evidence. If #87 has already merged and the latest changes are local, the answer should identify the missing PR. A readiness check leaves the branch and tracker alone.
+
 ## Respond as the author
 
 Use [resolve-pr](../../skills/resolve-pr/SKILL.md) in the author's checkout when feedback arrives.
@@ -45,5 +49,18 @@ Update the project note for PR #87. Record the merge and the
 390 px browser check. Leave the real phone check open and link
 the existing task instead of adding a second one.
 ```
+
+## Mark a checkout in Orca
+
+Ask "Can I remove this worktree?" for a read-only assessment. Run `/close-worktree` on its own or ask "Prepare this worktree for removal" to include a sidebar mark on a verified local secondary checkout. In Codex use `$close-worktree`.
+
+| Example sidebar title | Meaning |
+| --- | --- |
+| 🗑️ Only after exit [PR 87] Timer reload | The reporting session must exit first. Recheck from outside. |
+| 🗑️ Ready to remove [PR 87] Timer reload | The last inspection found no remaining blocker. |
+
+The mark changes only the display name. It never expires automatically. Recheck before removal. To reuse the checkout, ask "Restore this worktree's original Orca title." The helper restores automatic branch naming or the original custom text. It stops if someone changed the title manually.
+
+The helper stores the original mode, title, applied mark and revision under `$XDG_STATE_HOME/stampede/marks` or `~/.local/state/stampede/marks`. Keep this private state on the same machine. If it is missing, restore the name manually. Orca does not lock the title during the operation, so avoid editing it concurrently.
 
 [Previous chapter](04-verify.md) | [Guide](README.md) | [Research, data and contests](06-research.md)

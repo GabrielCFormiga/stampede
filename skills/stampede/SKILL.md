@@ -21,9 +21,9 @@ Honor an explicitly requested specialist. Otherwise match the next unresolved de
 | Deliver a scoped change with a check for the expected behavior | `implement-issue` |
 | Plan or coordinate dependent PRs across an epic | `orchestrate-issue` |
 | Prepare an isolated checkout for review | `review-worktree` |
-| Find regressions in a PR or local diff and draft findings | `review-pr` |
+| Review a diff for regressions or check whether a PR is ready to merge | `review-pr` |
 | Address existing review feedback as the author | `resolve-pr` |
-| Assess or retire a worktree after review or merge | `close-worktree` |
+| Assess or retire worktrees, prepare closure or restore sidebar titles | `close-worktree` |
 | Reconcile project tasks and notes in a vault | `update-obsidian` |
 | Reproduce an unexplained failure, diagnose it and fix it if requested | `debug-bug` |
 | Exercise a user journey in a browser | `qa-flow` |
@@ -40,8 +40,14 @@ If two interpretations would lead to different actions, check the available cont
 
 1. Name the selected skill and the reason in one sentence. Use the same skills directory that provided stampede. In an installed project, only select files present in that discovery directory, such as `.claude/skills/<name>/SKILL.md` or `.agents/skills/<name>/SKILL.md`. Never follow the router's symlink into the source checkout to find omitted skills. When asked to use the source checkout directly, use `skills/<name>/SKILL.md`. Never route back to stampede.
 2. Load the selected skill through discovery or read its file directly. Follow its instructions in this session. If unavailable, name the missing skill and what it would check. Suggest installing it or supplying the file, then stop. Do not claim the workflow ran.
-3. Keep the user's permissions unchanged. A review stays a draft, a plan stays a plan and a cleanup assessment leaves the worktree intact. Route selection alone never authorizes delegation, publication, deletion or shared writes.
+3. Keep the user's permissions unchanged. A review stays a draft, a plan stays a plan and a cleanup assessment leaves both the checkout and its title intact. A request to prepare closure can mark a verified worktree. Route selection alone never authorizes delegation, publication, deletion or shared writes.
 4. Compare the result to the requested check. Only choose a further skill for an outstanding part of the request. Carry forward the relevant revision, evidence and limits. Stop on missing prerequisites or an unchanged blocker instead of repeating a route.
 5. Report the outcome, the evidence you actually collected and any checks still open.
 
 For "Check #42 and fix it only if it still fails", start with `evaluate-issue`. Stop if the behavior is already present. If the failure is confirmed and the change is scoped, use `implement-issue`. If the cause still needs investigation, use `debug-bug`. An inconclusive check leaves the condition unmet.
+
+## Separate assessment from action
+
+For "Can we merge #87?", use the readiness check in `review-pr` and stop at the verdict. For "Can I delete this worktree?", use `close-worktree` in read-only mode. Neither question requests a change.
+
+For "Check the criteria in #42", finish the read-only `evaluate-issue` assessment and stop. For "Check #42 and mark verified items", finish that same assessment first. Then handle the authorized tracker edit separately in this session. Confirm the repository and issue, reread the latest body and match each item to evidence at the requested revision or deployment. Preserve unrelated text and manual checks. Skip changed, ambiguous or unverified items and report why. If nothing needs changing, skip the write. Read back the issue and distinguish verified outcomes, confirmed edits and remaining gaps. Do not infer permission to comment, assign or close.

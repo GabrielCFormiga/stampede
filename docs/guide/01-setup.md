@@ -29,6 +29,16 @@ Just name the skill and explain why.
 
 If the command is missing, check that `stampede/SKILL.md` opens in the discovery directory for your agent.
 
+## Check an installation
+
+Run this from the source checkout against the exact worktree where the agent starts.
+
+```sh
+python3 scripts/install.py ../my-project stampede close-worktree --diagnose
+```
+
+Omit both names to inspect the whole library. The report compares both discovery directories with the displayed source without writing. A `linked` folder follows this checkout. A `matching copy` has the same files now but needs a separate update later. A `different` entry can be an older version, a link elsewhere or a project customization. Review its contents before replacing anything. A `missing` entry needs installation in this worktree.
+
 ## Install a subset
 
 For a project where you only review PRs and test user journeys, you can limit the installation.
