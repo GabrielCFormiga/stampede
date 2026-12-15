@@ -219,25 +219,41 @@ class SidebarTests(unittest.TestCase):
             self.assertIn("Active listener", self.invoke(*args, success=False))
             self.assertEqual(self.data["writes"], [])
 
-    def codex_listener(self):
+    def codex_listener(self, *, direct=False, group=None, foreground=None):
         self.reporter()
+        # The test process launches the helper. Model it as Codex or its command shell.
+        pid = os.getpid() if direct else 4200
         self.env.update(ORCA_TERMINAL_HANDLE="agent", ORCA_PANE_KEY="tab:a",
                         ORCA_WORKTREE_ID=self.tree["id"], PATH=str(self.root) + os.pathsep + os.environ["PATH"])
-        self.data["ports"] = [dict(kind="workspace", processName="codex", pid=4200, port=8000,
+        self.data["ports"] = [dict(kind="workspace", processName="codex", pid=pid, port=8000,
                                    owner=dict(confidence="cwd", worktreeId=self.tree["id"],
                                               path=str(self.checkout)))]
-        # The helper runs in a shell launched by the foreground Codex process.
         ps = self.root / "ps"
-        ps.write_text("""#!/usr/bin/env python3
+        ps.write_text(f"""#!/usr/bin/env python3
 import sys
-pid = sys.argv[sys.argv.index("-p") + 1]
-print("100 4200 4200 codex" if pid == "4200" else "4200 101 0 /bin/zsh")
+target = sys.argv[sys.argv.index("-p") + 1]
+print("100 {group or pid} {foreground or pid} codex" if target == "{pid}" else "{pid} 101 0 /bin/zsh")
 """)
         ps.chmod(0o700)
 
+    def test_listener_requires_foreground_group(self):
+        self.codex_listener(group=4200, foreground=4201)
+        self.invoke("after-exit", "--session", "reporter", success=False)
+        self.assertEqual(self.data["writes"], [])
+
+    def test_listener_requires_foreground_group_leader(self):
+        self.codex_listener(group=4100, foreground=4100)
+        self.invoke("after-exit", "--session", "reporter", success=False)
+        self.assertEqual(self.data["writes"], [])
+
+    def test_listener_owned_by_direct_codex_parent(self):
+        self.codex_listener(direct=True)
+        self.invoke("after-exit", "--session", "reporter")
+        self.assertEqual(self.data["writes"], [EXIT])
+
     def test_block_unverified_listeners(self):
         for case in ("other pid", "wrong terminal", "other workspace", "unknown owner",
-                     "extra listener", "unavailable", "background", "missing pane"):
+                     "extra listener", "unavailable", "wrong caller workspace", "missing pane"):
             with self.subTest(case=case):
                 self.codex_listener()
                 port = self.data["ports"][0]
@@ -245,6 +261,8 @@ print("100 4200 4200 codex" if pid == "4200" else "4200 101 0 /bin/zsh")
                     port["pid"] = 4201
                 elif case == "wrong terminal":
                     self.env["ORCA_TERMINAL_HANDLE"] = "other"
+                elif case == "wrong caller workspace":
+                    self.env["ORCA_WORKTREE_ID"] = "other"
                 elif case == "missing pane":
                     del self.env["ORCA_PANE_KEY"]
                 elif case == "other workspace":
@@ -255,8 +273,6 @@ print("100 4200 4200 codex" if pid == "4200" else "4200 101 0 /bin/zsh")
                     self.data["ports"].append(dict(port, port=8001))
                 elif case == "unavailable":
                     (self.root / "ps").write_text("#!/bin/sh\nexit 1\n")
-                else:
-                    (self.root / "ps").write_text("#!/bin/sh\necho 100 4200 4201 codex\n")
                 self.invoke("after-exit", "--session", "reporter", success=False)
                 self.assertEqual(self.data["writes"], [])
 
